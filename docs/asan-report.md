@@ -1,4 +1,4 @@
-# ASan 首份报告（2026-12-11）
+# ASan 首份报告（2026-12-11 起，12-15 补）
 
 ## 配置
 
@@ -20,10 +20,16 @@ free(p);
 
 ## 通讯录 clean run
 
+### 12.11 首跑（短号）
 - 输入：lisi/123、wnagwu/15、zhangsan/102；按名字删 zhangsan；`0` 退出
 - 结果：剩 lisi/wnagwu；无 ASan 报错；exit 0
 - 说明：主流程（add/remove/destroy）无越界、use-after-free、double-free
-- 备注：这次跑的时候手机号还是“全数字即可”；12.12 已加 11 位长度校验，需用 11 位号重跑一遍
+
+### 12.15 复跑（11 位号，ASan 开着）
+- 输入：lisi/11111111111、zhangsan/22222222222、wangwu/33333333333
+- 过程：按名字删 wangwu；删 lisi；菜单输错“lisi”→ “输入个正常的”；删“1” → “没找到” → 正常回环
+- 结果：剩 zhangsan；无 ASan 报错；exit 0
+- 结论：11 位校验 + 主流程 clean
 
 ## 本轮修的问题
 
@@ -33,11 +39,16 @@ free(p);
 - `really_sub` 的错位交换 → `data[i] = data[i + 1]`
 - `add` 扩容失败时回滚 `cap`
 
-## 泄漏
+## 泄漏（12.13 补测）
 
-- Windows 的 ASan 不做 LSan；泄漏用 `_CrtDumpMemoryLeaks`（Debug CRT）
-- 下一步：注释掉 `destroy` 跑一次，确认能报 `book.data` 那块泄漏
+- Windows 的 ASan 不做 LSan（`detect_leaks` 不生效）；泄漏用 `_CrtDumpMemoryLeaks`（Debug CRT）
+- 实测：注释 `destroy` → 运行 → Output：
+  - `Detected memory leaks!`
+  - `源.c(22) : {88} normal block at ... 40 bytes long.`（`sizeof(contact)`，data `31 31 31 00` = “111”）
+- 恢复 `destroy` 后再跑，无泄漏
+- 注意：ASan 开着时 CRT 调试堆看不到分配；做泄漏测试要先关 `/fsanitize=address`。两者分工：ASan 抓越界/UAF/double-free，CRT 调试堆抓泄漏
+- 关键三件：`#define _CRTDBG_MAP_ALLOC`（放 include 前）＋ `_CrtDumpMemoryLeaks()` ＋ 报告模式（`_CRTDBG_MODE_DEBUG` 进 Output；`_CRTDBG_MODE_FILE` + `_CRTDBG_FILE_STDERR` 进控制台）
 
 ## 结论
 
-ASan 已接入；越界能抓，通讯录主流程 clean。W3 继续补文件 IO 与泄漏定位。
+ASan 已接入；越界能抓，通讯录主流程 clean（12.15 用 11 位号复跑，ASan 开着）。泄漏用 CRT 调试堆定位到 `book.data` 那块；ASan 与 CRT 调试堆分工，不混用。W3 继续文件 IO。
