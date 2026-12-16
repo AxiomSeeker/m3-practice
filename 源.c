@@ -2,11 +2,6 @@
 #include<stdio.h>
 #include<stdlib.h>
 #include<string.h>
-void clean_input()
-{
-	int c;
-	while ((c = getchar()) != '\n' && c != EOF);
-}
 typedef struct Contact {
 	char name[20];
 	char phone[20];
@@ -108,6 +103,7 @@ void destroy()
 	book.cap = 0;
 	book.count = 0;
 }
+
 int main()
 {
 	book.cap = 1;
