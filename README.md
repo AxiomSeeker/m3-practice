@@ -32,7 +32,7 @@ C 语言练手项目：用动态数组管理联系人，练 `malloc/realloc/free
 
 - 手机号固定 11 位；后续可放宽到 7–11
 - `clean_input` 已无调用，待删
-- 警告等级当前 `/W3`，下一步统一 `/W4`
+- 警告等级：`Debug|x64` 已 `/W4`；`Release|x64` 仍 `/W3`（验收用 Debug|x64，不影响）
 - W3：文件保存/加载（`fopen/fread/fwrite`），ASan 泄漏检查
 
 ## 目录
