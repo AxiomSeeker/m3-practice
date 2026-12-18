@@ -9,3 +9,5 @@ Release/
 *.ilk
 *.idb
 *.log
+*.dat
+context.txt
