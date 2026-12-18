@@ -11,3 +11,4 @@ Release/
 *.log
 *.dat
 context.txt
+*.bak
