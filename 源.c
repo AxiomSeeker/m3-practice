@@ -19,13 +19,12 @@ void init()
 	book->cap = 1;book->count = 0;
 	book->data = malloc(book->cap * sizeof(contact));
 }
-//记录初始数据的参数 start
-void golden();
+void ensure_capacity();
 contact* grow();
 void load_bin()
 {
 	FILE*pf=fopen("contacts.dat", "rb");
-	if (pf == NULL) { printf("fopen失败\n");return; }
+	if (pf == NULL) { printf("fopen失败,或许这玩意不存在,给你创建个,现在可正常用\n");return; }
 	size_t r = 0;
 	r=fread(&book->count, sizeof(int), 1, pf);
 	if (r != 1) { book->count = 0;book->cap = 1;fclose(pf);return; }
@@ -62,7 +61,7 @@ contact* grow()
 {
 	return realloc(book->data, (book->cap) * sizeof(contact));
 }
-void golden()
+void ensure_capacity()
 {
 	while (book->count >= book->cap)
 	{
@@ -89,7 +88,7 @@ void print_book()
 }
 void add()
 {
-	golden();
+	ensure_capacity();
 	printf("请输入他的名字\n");
 	fgets(book->data[book->count].name, 20, stdin);book->data[book->count].name[strcspn(book->data[book->count].name, "\n")] = '\0';
 	printf("请输入他的手机号\n");
@@ -103,7 +102,7 @@ void add()
 	book->count++;
 	printf("已添加\n");
 }
-void really_sub(int index)
+void remove_at(int index)
 {
 	if (index == -1)
 	{
@@ -115,7 +114,7 @@ void really_sub(int index)
 	}
 	book->count--;
 }
-void sub()
+void remove_menu()
 {
 	printf("通过什么方式去删除呢?1.通过你已知的序号(下标)  2.通过姓名或手机号");
 	int n;char c[20];
@@ -131,13 +130,13 @@ void sub()
 		printf("输入下标\n");
 		int index = 0;fgets(c, 20, stdin);
 		if (sscanf(c,"%d",&index)!=1 || index < 0 || index >= book->count) { printf("请输入正常值\n");return; }
-		really_sub(index);
+		remove_at(index);
 		break;
 	case 2:
 		printf("输入手机号或者名字\n");
 		fgets(c, 20, stdin);
 		c[strcspn(c, "\n")] = '\0';
-		really_sub(find_index(c));
+		remove_at(find_index(c));
 		break;
 	}
 }
@@ -150,17 +149,17 @@ void destroy()
 	free(book);
 	book = NULL;
 }
-void ceshishuju(void)
+void fill_test_data(void)
 {
 	for (int i = 0;i < 1000;i++)
 	{
-		golden();
+		ensure_capacity();
 		snprintf(book->data[book->count].name, 20, "user%04d", i);
 		snprintf(book->data[book->count].phone, 20, "138%08d", i);
 		book->count++;
 	}
 }
-void ceshibijiao(void)
+void check_test_data(void)
 {
 	if (book->count != 1000) { printf("count=%d\n", book->count); return; }
 	char expername[20], experphone[20];
@@ -180,11 +179,11 @@ int main()
 {
 	init();
 	load_bin();
-	print_book();
+	
 	int n = 1;
 	while (n)
 	{
-		
+		print_book();
 		while (1)
 		{
 			printf("1.添加,2.删除,0.退出\n");char c[10];
@@ -198,7 +197,7 @@ int main()
 			add();
 			break;
 		case 2:
-			sub();
+			remove_menu();
 			break;
 		case 0:
 			/*save();*/
@@ -207,8 +206,8 @@ int main()
 			break;
 		case 99:
 			//测试
-			///*ceshishuju();*/
-			ceshibijiao();
+			///*fill_test_data();*/
+			check_test_data();
 			break;
 		}
 	}
