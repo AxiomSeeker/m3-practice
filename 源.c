@@ -24,7 +24,7 @@ contact* grow();
 void load_bin()
 {
 	FILE*pf=fopen("contacts.dat", "rb");
-	if (pf == NULL) { printf("fopen失败,或许这玩意不存在,给你创建个,现在可正常用\n");return; }
+	if (pf == NULL) { printf("没有存档，按空表启动\n");return; }
 	size_t r = 0;
 	r=fread(&book->count, sizeof(int), 1, pf);
 	if (r != 1) { book->count = 0;book->cap = 1;fclose(pf);return; }
